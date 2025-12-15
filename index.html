@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Host Claim Adjustment Decision Engine</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color-scheme: dark;
+  }
+  body {
+    margin: 0;
+    padding: 24px;
+    background: #020617;
+    color: #e5e7eb;
+    display: flex;
+    justify-content: center;
+  }
+  .card {
+    background: #020617;
+    border-radius: 16px;
+    border: 1px solid #1f2937;
+    max-width: 1100px;
+    width: 100%;
+    padding: 24px 24px 28px;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.7);
+  }
+  h1 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    color: #60a5fa;
+  }
+  .subtitle {
+    margin: 0 0 20px;
+    font-size: 13px;
+    color: #9ca3af;
+  }
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .pill {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid #1f2937;
+    background: #020617;
+    color: #9ca3af;
+  }
+  .pill strong {
+    color: #e5e7eb;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+  .field {
+    flex: 1 1 260px;
+    min-width: 220px;
+  }
+  label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #9ca3af;
+    font-weight: 600;
+  }
+  select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid #1f2937;
+    background: #020617;
+    color: #e5e7eb;
+    font-size: 13px;
+  }
+  select:focus {
+    outline: none;
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 1px #60a5fa;
+  }
+  .hint {
+    font-size: 12px;
+    color: #9ca3af;
+    margin-top: 4px;
+  }
+  .divider {
+    margin: 18px 0 14px;
+    border: 0;
+    border-top: 1px solid #1f2937;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+  .badge-ok {
+    background: #022c22;
+    border: 1px solid #16a34a;
+    color: #bbf7d0;
+  }
+  .badge-warn {
+    background: #451a03;
+    border: 1px solid #f97316;
+    color: #fed7aa;
+  }
+  .badge-stop {
+    background: #450a0a;
+    border: 1px solid #dc2626;
+    color: #fecaca;
+  }
+  .result-block {
+    border-radius: 12px;
+    padding: 12px 14px;
+    background: #020617;
+    border: 1px solid #1f2937;
+    margin-bottom: 10px;
+  }
+  .result-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: #e5e7eb;
+  }
+  .result-body {
+    font-size: 13px;
+    color: #cbd5f5;
+    white-space: pre-line;
+  }
+  .result-list {
+    font-size: 13px;
+    color: #e5e7eb;
+    padding-left: 18px;
+    margin: 4px 0 0;
+  }
+  .muted {
+    font-size: 12px;
+    color: #9ca3af;
+  }
+  .two-column {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 14px;
+  }
+  @media (max-width: 800px) {
+    .two-column {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .tag {
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid #1f2937;
+    font-size: 11px;
+    color: #9ca3af;
+  }
+  .btn-row {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  button {
+    border-radius: 10px;
+    border: 1px solid #1f2937;
+    background: #020617;
+    color: #e5e7eb;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover {
+    background: #020617;
+    border-color: #3b82f6;
+  }
+  .small-label {
+    font-size: 11px;
+    color: #9ca3af;
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Host Claim Adjustment Decision Engine</h1>
+  <p class="subtitle">
+    Choose an adjustment workflow and scenario. The engine will suggest the correct action,
+    key DLP steps, and a claim note template for payment adjustments only.
+  </p>
+
+  <div class="pill-row">
+    <div class="pill"><strong>Scope:</strong> Claim payment & adjustments only</div>
+    <div class="pill"><strong>Workflows:</strong> Local, ITS, JAA, CS90, Edit Resolution</div>
+    <div class="pill"><strong>Not Included:</strong> IDR case routing / intake</div>
+  </div>
+
+  <!-- INPUTS -->
+  <div class="row">
+    <div class="field">
+      <label>Adjustment Workflow</label>
+      <select id="workflow" onchange="populateScenarios()">
+        <option value="">— Select Adjustment Workflow —</option>
+        <option value="local">Local Adjustment – WGS</option>
+        <option value="its">ITS Host Adjustment – WGS/B2</option>
+        <option value="jaa">JAA / IA1 Routing (No Pricing)</option>
+        <option value="cs90">CS90 Kernel Adjustment</option>
+        <option value="edits">Edit Resolution Only</option>
+      </select>
+      <div class="hint">These are payment-side workflows only. IDR workflow happens before this.</div>
+    </div>
+
+    <div class="field">
+      <label>Adjustment Scenario</label>
+      <select id="scenario">
+        <option value="">— Select Scenario —</option>
+      </select>
+      <div class="hint">Scenario list changes based on the workflow you pick.</div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button type="button" onclick="runEngine()">Get Recommendation</button>
+    <button type="button" onclick="resetForm()">Reset</button>
+    <button type="button" onclick="copyAll()">Copy All Output</button>
+    <button type="button" onclick="copyNote()">Copy Note Only</button>
+    <span class="small-label" id="statusText"></span>
+  </div>
+
+  <hr class="divider">
+
+  <!-- OUTPUTS -->
+  <div id="outputArea" style="display:none;">
+    <div id="badgeContainer"></div>
+
+    <div class="two-column">
+      <div>
+        <div class="result-block">
+          <div class="result-title">Recommended Adjustment Action</div>
+          <div class="result-body" id="actionText"></div>
+          <div class="tag-row" id="tagRow"></div>
+        </div>
+
+        <div class="result-block">
+          <div class="result-title">Key DLP Steps (Summary)</div>
+          <ol class="result-list" id="stepsList"></ol>
+          <p class="muted" id="dlpRef"></p>
+        </div>
+      </div>
+
+      <div>
+        <div class="result-block">
+          <div class="result-title">Suggested Claim Text Note</div>
+          <div class="result-body" id="noteText"></div>
+        </div>
+
+        <div class="result-block">
+          <div class="result-title">Additional Guidance / Edits</div>
+          <div class="result-body" id="extraText"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="emptyState" class="result-block" style="margin-top:8px;">
+    <div class="result-title">Select workflow and scenario to see guidance</div>
+    <div class="result-body">
+      This tool only covers <strong>payment-side claim adjustments</strong> (Local, ITS, JAA, CS90, edit resolution).
+      IDR routing, intake, and negotiation/arbitration case handling are assumed to be complete.
+    </div>
+  </div>
+</div>
+
+<script>
+  // Scenario dictionary by workflow
+  const scenarioOptions = {
+    local: [
+      "NSA Negotiation – Local WGS adjustment needed",
+      "NSA Arbitration – Local WGS adjustment needed",
+      "NSA Arbitration – No adjustment (ruling ≤ allowed)",
+      "Void & re-key – wrong payee / member paid",
+      "FSB missing but claim is in-scope",
+      "QPA mismatch / missing – need standalone QPA",
+      "Pricing correction only – allowed too low/high"
+    ],
+    its: [
+      "NSA Negotiation – ITS Host adjustment via B2",
+      "NSA Arbitration – ITS Host adjustment via B2",
+      "ITS – Increase allowed (25A/25B)",
+      "ITS – Void claim (21A)",
+      "ITS – DF / XREF mismatch",
+      "ITS – U450 or SF code must be added"
+    ],
+    jaa: [
+      "IA1 edit – route claim to JAA, no pricing",
+      "JAA routing already done – no further adjustment"
+    ],
+    cs90: [
+      "CS90 – NSA adjustment requires MAA reset",
+      "CS90 – FSUR → 0000 → FSUR process",
+      "CS90 – APC/MAA mismatch but NSA still applies"
+    ],
+    edits: [
+      "FT1 / FT35 blocking adjustment",
+      "VBB or other hard edit blocking processing",
+      "FSB missing edit vs. true out-of-scope",
+      "Need edit override only – no allowance change"
+    ]
+  };
+
+  // Rules: workflow + scenario -> guidance
+  const rules = {
+    "local|NSA Negotiation – Local WGS adjustment needed": {
+      severity: "ok",
+      tags: ["Local WGS", "NSA Negotiation", "SSN"],
+      action: "Perform a LOCAL WGS Negotiation adjustment using SSN. This is a payment-side change only – the IDR Negotiation decision has already been made.",
+      dlpRef: "Reference: Local Claim Adjustment DLP – NSA Negotiation adjustment section.",
+      steps: [
+        "Confirm the claim is NSA in-scope (FSB edit/profile, non-par provider, eligible services).",
+        "Validate the Negotiation agreement amount vs current allowed for each line or whole claim.",
+        "Open WGS and start an adjustment (AA > DD) using SSN with today's Julian date in MLH/IINQ.",
+        "Update allowed amounts to match the Negotiation agreement; update write-offs as needed.",
+        "Ensure FSB flag is present (Ghost 35 / Supporting Data). If missing, add it before logging.",
+        "Resolve edits, press Enter to process, then confirm new paid amount and log the claim."
+      ],
+      note: [
+        "Per the Federal No Surprises Act, must adjust per Federal Surprise Bill Negotiation outcome.",
+        "Provider accepted our Negotiation offer of $XXXXX.XX for CPT/HCPC XXXXX (or entire claim).",
+        "Ref#: REQ-COMM-XXXXXXX. Any additional payment changes must go back through the IDR team.",
+        "SBNEGOTIATION (UserID + date)."
+      ].join("\n"),
+      extra: "After WGS completes, update your case system (NextGen/Host) with the final allowed and paid amounts and confirm no duplicate adjustments are pending."
+    },
+
+    "local|NSA Arbitration – Local WGS adjustment needed": {
+      severity: "ok",
+      tags: ["Local WGS", "NSA Arbitration", "SSA"],
+      action: "Perform a LOCAL WGS Arbitration adjustment using SSA. Arbitration decision is final; this step just brings payment in line with the ruling.",
+      dlpRef: "Reference: Local Claim Adjustment DLP – NSA Arbitration adjustment section.",
+      steps: [
+        "Pull the Arbitration Determination Notice and confirm the ruling amount (line or claim level).",
+        "Compare ruling amount to the current allowed; confirm payment must be increased.",
+        "Open WGS and start an adjustment (AA > DD) using SSA with today's Julian date.",
+        "Update allowed amounts and write-offs to match the Arbitration ruling (up to billed charges).",
+        "Make sure FSB flag is present; add via Ghost 35 if needed before logging.",
+        "Resolve edits, press Enter, confirm new paid amount, and log the claim."
+      ],
+      note: [
+        "NSA Arbitration ruling – must adjust per Federal Surprise Bill mandate.",
+        "Arbiter ruled we must allow $XXXXX.XX for CPT XXXXX (or entire claim).",
+        "DISP-XXXXXXXX / Ref#: REQ-COMM-XXXXXXX.",
+        "SBARBITRATION (UserID + date)."
+      ].join("\n"),
+      extra: "If the ruling exceeds billed charges, only adjust up to the charge amount and document that the ruling was higher than the billed amount in your note."
+    },
+
+    "local|NSA Arbitration – No adjustment (ruling ≤ allowed)": {
+      severity: "warn",
+      tags: ["Local WGS", "NSA Arbitration", "No Adjustment"],
+      action: "No payment adjustment is needed. Current allowed already meets or exceeds the Arbitration ruling.",
+      dlpRef: "Reference: Arbitration DLP – outcome where ruling ≤ existing allowed amount.",
+      steps: [
+        "Compare Arbitration ruling to the allowed amount for each line that was in dispute.",
+        "Confirm the current allowed is equal to or greater than the ruling for all applicable lines.",
+        "Document your comparison in the case notes and in any Host text fields required.",
+        "Close the adjustment workflow – no WGS adjustment should be performed."
+      ],
+      note: [
+        "NSA Arbitration ruling reviewed – current allowance already meets or exceeds ruling.",
+        "No additional payment required; no claim adjustment performed on WGS.",
+        "DISP-XXXXXXXX / Ref#: REQ-COMM-XXXXXXX.",
+        "SBARBITRATION (UserID + date)."
+      ].join("\n"),
+      extra: "If the provider questions the no-adjustment outcome, direct them back to the appropriate appeal or IDR path rather than adjusting the claim."
+    },
+
+    "local|Void & re-key – wrong payee / member paid": {
+      severity: "warn",
+      tags: ["Local WGS", "Void & Re-key", "Recoupment"],
+      action: "Void the incorrect payment and re-key a new claim with the correct payee and allowance. This may include recoupment if the member was paid in error.",
+      dlpRef: "Reference: Local/ITS Adjustment Tips & Voids DLP – void & re-key section.",
+      steps: [
+        "Confirm who was paid (member vs provider) and whether the check has already been cashed.",
+        "If member was paid in error, follow Recovery/recoupment steps as required by DLP.",
+        "In WGS, perform a void adjustment using the correct void reason (e.g., R1A/R5A/F1S).",
+        "Document NSA/IDR context in the adjustment text note so audit trail is clear.",
+        "Once the void/recoupment is in process or complete, key a new claim in CIW with the correct payee and updated allowance.",
+        "Add GI message/text note to prevent duplicate denial and instruct to pay & pursue as needed."
+      ],
+      note: [
+        "Sending void on this claim due to incorrect payment direction/wrong payee.",
+        "Related to NSA/Surprise Bill outcome; new claim will be keyed to pay the correct payee.",
+        "Ref#: REQ-COMM-XXXXXXX. Contact Federal IDR team with questions."
+      ].join("\n"),
+      extra: "Always cross-reference original and new claim numbers (DCN/SCCF) in both claims so future reviewers can see the full payment trail."
+    },
+
+    "local|FSB missing but claim is in-scope": {
+      severity: "warn",
+      tags: ["Local WGS", "FSB Flag", "NSA In-Scope"],
+      action: "Add or correct the FSB flag on the claim and then proceed with any required NSA-related adjustment.",
+      dlpRef: "Reference: Local Adjustment DLP – FSB flag correction steps.",
+      steps: [
+        "Confirm NSA eligibility (non-par provider, eligible POS/CPT, no valid consent, etc.).",
+        "Access WGS Supporting Data/Ghost screen where FSB indicator is stored (e.g., Ghost 35).",
+        "Set FSB indicator to 'Y' (or appropriate NSA value) per the DLP instructions.",
+        "Recalculate claim or proceed with the NSA adjustment (Negotiation/Arbitration/other).",
+        "Confirm that NSA reporting elements (QPA, member cost share) look correct after the update."
+      ],
+      note: [
+        "Claim confirmed NSA-eligible; FSB flag was missing and has been updated per DLP.",
+        "Proceeding with NSA-related adjustment as required by Negotiation/Arbitration outcome.",
+        "Ref#: REQ-COMM-XXXXXXX."
+      ].join("\n"),
+      extra: "Do not mark a claim FSB if it does not meet NSA rules; if in doubt, validate eligibility with the IDR team before changing the flag."
+    },
+
+    "local|QPA mismatch / missing – need standalone QPA": {
+      severity: "warn",
+      tags: ["Local WGS", "QPA", "Pricing Validation"],
+      action: "Locate and validate the correct QPA using OnDemand/CIW/Standalone QPA steps before changing the allowed amount.",
+      dlpRef: "Reference: Standalone QPA Pricing DLP & QPA overview materials.",
+      steps: [
+        "Check the remit in OnDemand or CIW pricing screen for the QPA value tied to the line.",
+        "If QPA is not present or appears incorrect, follow Standalone QPA steps with proper pricing product (state+LOB).",
+        "Compare validated QPA to current allowed and NSA outcome (Negotiation/Arbitration).",
+        "Adjust allowances in WGS only after QPA is confirmed and documented.",
+        "Document the QPA amount and source system in your case and claim notes."
+      ],
+      note: [
+        "QPA validation completed via OnDemand/CIW/Standalone prior to NSA adjustment.",
+        "QPA used for this line: $XXXXX.XX. Source documented in case comments.",
+        "Ref#: REQ-COMM-XXXXXXX."
+      ].join("\n"),
+      extra: "Do not share full internal QPA tables externally; only reference the specific QPA used for this claim if needed."
+    },
+
+    "local|Pricing correction only – allowed too low/high": {
+      severity: "ok",
+      tags: ["Local WGS", "Pricing Correction"],
+      action: "Perform a pricing-only adjustment in WGS to correct the allowed amount. This is not driven by a new NSA/IDR outcome but by pricing accuracy.",
+      dlpRef: "Reference: Local Adjustment DLP – standard pricing corrections.",
+      steps: [
+        "Confirm correct allowed amount using fee schedule, contract, or QPA documentation.",
+        "Compare correct allowed to what is currently on the claim.",
+        "Open WGS adjustment with appropriate reason (non-NSA) and update allowed amounts.",
+        "Recalculate, resolve any edits, and log the claim once paid amount matches expected.",
+        "Document the pricing source (schedule/contract/QPA) in the claim note."
+      ],
+      note: [
+        "Pricing correction performed – allowed amount updated to match correct fee/QPA/contract.",
+        "Change is not due to new NSA/IDR outcome but to pricing accuracy.",
+        "Ref#: REQ-COMM-XXXXXXX."
+      ].join("\n"),
+      extra: "If pricing is repeatedly wrong for the same provider or service, consider raising a configuration ticket or notifying the appropriate network/config team."
+    },
+
+    "its|NSA Negotiation – ITS Host adjustment via B2": {
+      severity: "ok",
+      tags: ["ITS Host", "NSA Negotiation", "B2 25A/25B"],
+      action: "Adjust payment on the ITS Host claim in WGS and then submit a BlueSquared Adjustment Request (25A/25B) so the Home plan can update payment.",
+      dlpRef: "Reference: ITS Host Adjustments DLP – NSA Negotiation.",
+      steps: [
+        "Validate Negotiation agreement vs current ITS DF/allowed amount.",
+        "Open the ITS Host claim in WGS and initiate the appropriate adjustment (R5A/R1A etc.).",
+        "Update allowed amounts according to the Negotiation outcome.",
+        "Pend to ITS (ITSP) and confirm correct ITS queue per DLP.",
+        "In BlueSquared, submit an Adjustment Request (25A/25B) with the new allowance and full NSA Negotiation detail.",
+        "Monitor XREF status until VALID and confirm Home plan DF reflects the updated allowed amount."
+      ],
+      note: [
+        "NSA Negotiation – ITS Host adjustment required per Federal Surprise Bill mandate.",
+        "Negotiation outcome requires allowed amount of $XXXXX.XX for CPT/HCPC XXXXX (or entire claim).",
+        "BlueSquared Adjustment Request (25A/25B) submitted with full details.",
+        "Ref#: REQ-COMM-XXXXXXX."
+      ].join("\n"),
+      extra: "If the Home plan rejects or partially applies the adjustment, follow the ITS escalation path and document all correspondence in B2 and your case system."
+    },
+
+    "its|NSA Arbitration – ITS Host adjustment via B2": {
+      severity: "ok",
+      tags: ["ITS Host", "NSA Arbitration", "B2 25A/25B"],
+      action: "Use WGS and BlueSquared to bring the ITS claim payment into alignment with the NSA Arbitration ruling.",
+      dlpRef: "Reference: ITS Host Adjustments DLP – NSA Arbitration.",
+      steps: [
+        "Confirm Arbitration ruling and match ruling amount to specific CPT/HCPC lines or total claim.",
+        "Compare ruling to current ITS DF/allowed and identify needed adjustment.",
+        "In WGS, perform necessary ITS adjustment and pend to ITS (ITSP).",
+        "Submit BlueSquared Adjustment Request (25A/25B) including DISP # and ruling details.",
+        "Verify XREF to VALID and confirm final DF/allowed aligns with Arbitration ruling."
+      ],
+      note: [
+        "NSA Arbitration ruling – ITS Host adjustment required to match Federal Surprise Bill mandate.",
+        "Arbiter ruled allowed amount of $XXXXX.XX for CPT XXXXX (or entire claim).",
+        "BlueSquared Adjustment Request submitted with DISP-XXXXXXXX / Ref#: REQ-COMM-XXXXXXX."
+      ].join("\n"),
+      extra: "As with Local, do not exceed billed charges even if ruling is higher; document the difference clearly in your notes."
+    },
+
+    "its|ITS – Increase allowed (25A/25B)": {
+      severity: "ok",
+      tags: ["ITS Host", "Increase Allowed", "B2"],
+      action: "Submit a BlueSquared Adjustment Request (25A/25B) to increase the allowed amount on the ITS claim and mirror that change in WGS as needed.",
+      dlpRef: "Reference: ITS Host Adjustments DLP – Increase allowed.",
+      steps: [
+        "Determine the correct allowed amount from contract/QPA/NSA outcome.",
+        "Compare current DF/allowed on ITS claim vs the correct amount.",
+        "If Local WGS shows different allowed, align both values while following DLP.",
+        "In BlueSquared, create a 25A or 25B request to increase the allowed amount and include all supporting info.",
+        "Track the request until status shows VALID and verify DF/allowed updated."
+      ],
+      note: [
+        "ITS Host allowed increased via Adjustment Request (25A/25B) to align with correct pricing/NSA outcome.",
+        "Updated allowed amount: $XXXXX.XX. See B2 for full detail.",
+        "Ref#: REQ-COMM-XXXXXXX."
+      ].join("\n"),
+      extra: "Use 25A vs 25B as guided by your DLP/job aid (claim-level vs line-level, post-pay vs pre-pay, etc.)."
+    },
+
+    "its|ITS – Void claim (21A)": {
+      severity: "warn",
+      tags: ["ITS Host", "Void", "21A"],
+      action: "Submit a BlueSquared 21A Void Request and coordinate any Local recoupment steps when the ITS claim must be voided.",
+      dlpRef: "Reference: ITS Host Adjustments DLP – Void request (21A).",
+      steps: [
+        "Confirm void is appropriate (duplicate, incorrect payee, incorrect member, etc.).",
+        "Review if any recoupment is needed for overpayment and follow Recovery process as required.",
+        "In BlueSquared, create a 21A Void Request with the reason and supporting detail.",
+        "Monitor status until the void is applied and DF/paid amounts are reversed.",
+        "Re-key a corrected claim if payment is still needed to the correct payee or with corrected data."
+      ],
+      note: [
+        "ITS Host claim void requested via BlueSquared (21A) due to incorrect payment/processing.",
+        "Any necessary recoupment has been initiated per Recovery/DLP.",
+        "Ref#: REQ-COMM-XXXXXXX."
+      ].join("\n"),
+      extra: "Be sure to link the voided claim and any replacement claim with cross-reference notes so future reviewers can follow the trail."
+    },
+
+    "its|ITS – DF / XREF mismatch": {
+      severity: "warn",
+      tags: ["ITS Host", "DF/XREF", "Validation"],
+      action: "Validate that the Local WGS claim, ITS DF, and XREF are aligned. If not, correct or escalate per ITS DLP.",
+      dlpRef: "Reference: ITS Host Adjustments DLP – DF and XREF validation.",
+      steps: [
+        "Check Local WGS adjustment/allowed vs ITS DF allowed and paid amount.",
+        "Review XREF status in B2/Host tools; confirm it shows VALID.",
+        "If XREF is not VALID or DF does not match the intended allowed, open an adjustment or escalation in B2.",
+        "Document any mismatch and actions taken in the Host/NextGen case.",
+        "Confirm final DF/paid values align with the intended NSA/contract outcome."
+      ],
+      note: [
+        "ITS Host DF/XREF misalignment identified and addressed per ITS DLP.",
+        "Final allowed and paid amounts confirmed against Local adjustment and NSA outcome.",
+        "Ref#: REQ-COMM-XXXXXXX."
+      ].join("\n"),
+      extra: "Persistent mismatches may signal a configuration issue; consider raising to ITS support or configuration teams if pattern is seen."
+    },
+
+    "its|ITS – U450 or SF code must be added": {
+      severity: "warn",
+      tags: ["ITS Host", "U450", "State/Federal Flag"],
+      action: "Add or validate the correct U450 / SF code on the ITS record when required by State or Federal rules, then ensure payment aligns with that setup.",
+      dlpRef: "Reference: ITS Host Adjustments DLP – U450/SF code requirements.",
+      steps: [
+        "Confirm whether U450 or another SF code is required for this state/product.",
+        "Check existing claim/DF fields for presence of the required code.",
+        "If missing or incorrect, follow DLP steps to request addition/correction (via B2 or internal tool).",
+        "After code is added/updated, verify pricing/allowed amounts are recalculated as expected.",
+        "Document the code update and any related payment changes in your notes."
+      ],
+      note: [
+        "U450/SF coding validated and updated as required for this ITS claim.",
+        "Payment now aligned with correct state/federal configuration for Surprise Bill handling.",
+        "Ref#: REQ-COMM-XXXXXXX."
+      ].join("\n"),
+      extra: "If you are unsure which SF code to use, consult the state-specific or product-specific job aid before requesting any change."
+    },
+
+    "jaa|IA1 edit – route claim to JAA, no pricing": {
+      severity: "ok",
+      tags: ["JAA", "IA1", "Route Only"],
+      action: "Route the claim to the JAA group and stop. IDR/adjustment staff should not complete pricing once IA1/JAA handling is required.",
+      dlpRef: "Reference: JAA Claims Adjustment DLP – IA1 handling.",
+      steps: [
+        "Open the claim, add any required NSA/IDR context note indicating why JAA is needed.",
+        "Navigate to the Line of Expense/route field as instructed in the JAA job aid.",
+        "Enter 'JAA' in the route (RTE) field or use the correct JAA routing function.",
+        "Press Enter and confirm that routing to JAA is successful.",
+        "Do not change allowed or paid amounts after routing; JAA will handle pricing."
+      ],
+      note: [
+        "Claim identified as IA1/JAA case and routed to JAA per DLP.",
+        "No additional pricing or payment changes performed by IDR/adjustment team.",
+        "Ref#: REQ-COMM-XXXXXXX."
+      ].join("\n"),
+      extra: "If JAA returns the claim for additional information, follow their instructions; otherwise, do not override their pricing decisions."
+    },
+
+    "jaa|JAA routing already done – no further adjustment": {
+      severity: "warn",
+      tags: ["JAA", "No Further Action"],
+      action: "Do not perform any additional payment adjustments. JAA has already completed pricing and resolved the claim.",
+      dlpRef: "Reference: JAA DLP – post-routing handling.",
+      steps: [
+        "Verify that JAA handling is complete and there are no open JAA tasks.",
+        "Review JAA's pricing outcome and confirm payment aligns with their decision.",
+        "Document that no further adjustment is appropriate because JAA has final authority for this claim.",
+        "Close your adjustment workflow without changing allowed/paid amounts."
+      ],
+      note: [
+        "JAA pricing/review already completed; no additional adjustment performed by IDR/adjustment team.",
+        "Claim left as priced by JAA per DLP.",
+        "Ref#: REQ-COMM-XXXXXXX."
+      ].join("\n"),
+      extra: "If a provider disagrees with JAA's outcome, they must follow the next appeal or dispute level – not an internal adjustment outside JAA."
+    },
+
+    "cs90|CS90 – NSA adjustment requires MAA reset": {
+      severity: "ok",
+      tags: ["CS90", "NSA", "MAA Reset"],
+      action: "Use CS90 Federal Mandate steps to temporarily remove FSUR, recalc MAA, and then restore FSUR with the correct NSA-based MAA.",
+      dlpRef: "Reference: CS90 NSA Federal Mandate Professional Adjustment DLP.",
+      steps: [
+        "Identify that the NSA-driven change (e.g., charge, CPT, units) will impact MAA/OON pricing.",
+        "On the CS90 adjustment, overlay FSUR with 0000 to allow recalculation.",
+        "Apply necessary claim changes (service codes, charges, etc.) and run adjudication to get the new MAA.",
+        "Capture the new MAA from the 99-step inquiry screen as instructed by DLP.",
+        "Update APC/MAA field on CLRAD with the new MAA, then restore FSUR in place of 0000.",
+        "Re-adjudicate and confirm new allowed amount matches the NSA/MAA logic."
+      ],
+      note: [
+        "CS90 NSA-related adjustment – FSUR temporarily set to 0000, new MAA calculated and applied.",
+        "FSUR restored after MAA update; reimbursement now reflects correct OON/NSA pricing.",
+        "Ref#: REQ-COMM-XXXXXXX."
+      ].join("\n"),
+      extra: "Always follow the CS90 DLP precisely; an incorrect MAA or FSUR handling can cause major pricing issues for groups of claims."
+    },
+
+    "cs90|CS90 – FSUR → 0000 → FSUR process": {
+      severity: "warn",
+      tags: ["CS90", "FSUR", "Technical Step"],
+      action: "Perform the FSUR to 0000 and back to FSUR sequence as a technical step when changes require re-deriving the MAA, following the CS90 job aid.",
+      dlpRef: "Reference: CS90 adjustment technical steps – FSUR/0000 handling.",
+      steps: [
+        "Confirm that a change to charges or codes truly requires re-deriving MAA (not all changes do).",
+        "Overlay FSUR with 0000 on the relevant CS90 transaction.",
+        "Adjudicate or simulate to determine the recalculated MAA.",
+        "Update the MAA/APC field if needed, then type FSUR back into the field where 0000 was entered.",
+        "Re-run adjudication and confirm the updated pricing is correct."
+      ],
+      note: [
+        "CS90 FSUR/0000/FSUR sequence completed to support corrected pricing.",
+        "Revised MAA/APC has been applied per CS90 Federal Mandate guidance.",
+        "Ref#: REQ-COMM-XXXXXXX."
+      ].join("\n"),
+      extra: "Do not perform this sequence casually; it should only be used when guided by CS90 DLP/SME for specific NSA or pricing corrections."
+    },
+
+    "cs90|CS90 – APC/MAA mismatch but NSA still applies": {
+      severity: "warn",
+      tags: ["CS90", "APC/MAA Mismatch"],
+      action: "Reconcile APC/MAA differences that are causing incorrect NSA-based pricing and correct them via CS90 adjustment flow.",
+      dlpRef: "Reference: CS90 NSA pricing DLP – handling APC/MAA discrepancies.",
+      steps: [
+        "Identify difference between expected and actual APC/MAA used on the claim.",
+        "Check for known CS90 configuration issues or prior updates for this group/provider.",
+        "If instructed by DLP/SME, adjust APC/MAA manually and re-adjudicate.",
+        "Confirm resulting allowed amount aligns with NSA/QPA expectations.",
+        "Document reason for the manual APC/MAA correction in both claim and case notes."
+      ],
+      note: [
+        "CS90 APC/MAA discrepancy corrected to align with NSA/QPA pricing expectations.",
+        "Manual APC/MAA adjustment performed per CS90 DLP/SME guidance.",
+        "Ref#: REQ-COMM-XXXXXXX."
+      ].join("\n"),
+      extra: "If you frequently see APC/MAA mismatches for a specific book of business, escalate to CS90 configuration support."
+    },
+
+    "edits|FT1 / FT35 blocking adjustment": {
+      severity: "warn",
+      tags: ["Edit Resolution", "FT1/FT35"],
+      action: "Resolve FT1/FT35 per the edit job aid before attempting or completing any payment adjustment.",
+      dlpRef: "Reference: Claim Adjustment Tips & Edits DLP – FT1/FT35.",
+      steps: [
+        "Attempt to process the adjustment and note the FT1/FT35 message details.",
+        "Review write-off fields and confirm they match DLP expectations for NSA/standard adjustments.",
+        "Follow FT1/FT35 job aid to add any necessary overrides (e.g., SRAM/AM) or to re-open via BB with correct unit and DCN.",
+        "Once the edit is resolved, re-attempt the adjustment and confirm successful processing.",
+        "Document that FT1/FT35 was resolved prior to finalizing payment."
+      ],
+      note: [
+        "FT1/FT35 edit resolved per DLP prior to completing claim adjustment.",
+        "NSA/standard adjustment now processed without blocking edits.",
+        "Ref#: REQ-COMM-XXXXXXX."
+      ].join("\n"),
+      extra: "Avoid repeated re-logging on FT edits without following the job aid; persistent FT issues may require SME or IT escalation."
+    },
+
+    "edits|VBB or other hard edit blocking processing": {
+      severity: "warn",
+      tags: ["Edit Resolution", "Hard Edit"],
+      action: "Follow the specific hard-edit job aid (e.g., VBB) before finalizing any payment adjustment.",
+      dlpRef: "Reference: Edit/hard-stop job aids for VBB and similar edits.",
+      steps: [
+        "Read the full edit message and identify exactly which condition is failing.",
+        "Consult the specific edit job aid (VBB or other) for resolution steps.",
+        "Correct claim data or apply the approved override when allowed by DLP.",
+        "Reprocess the claim and confirm the edit is cleared.",
+        "Proceed with any NSA/standard adjustment only after the hard edit is resolved."
+      ],
+      note: [
+        "Hard edit (e.g., VBB) resolved per DLP before adjustment completed.",
+        "Claim now meets criteria for payment/adjustment.",
+        "Ref#: REQ-COMM-XXXXXXX."
+      ].join("\n"),
+      extra: "Do not override hard edits unless DLP/job aid explicitly allows it for the given situation."
+    },
+
+    "edits|FSB missing edit vs. true out-of-scope": {
+      severity: "warn",
+      tags: ["Edit Resolution", "FSB vs OOS"],
+      action: "Determine whether the claim is truly NSA in-scope or truly out-of-scope, then either correct FSB or leave as OOS with no NSA adjustment.",
+      dlpRef: "Reference: NSA eligibility & FSB job aids.",
+      steps: [
+        "Review NSA eligibility criteria: emergency vs non-emergency, facility type, provider status, consent, etc.",
+        "If claim meets NSA criteria, correct FSB flag and continue with NSA adjustment as required.",
+        "If claim is out-of-scope, do NOT change FSB just to force NSA; treat as standard OON claim.",
+        "Document your scope determination clearly in the claim and case notes.",
+        "Only proceed with NSA-related adjustments when eligibility is confirmed."
+      ],
+      note: [
+        "FSB vs OOS reviewed. Claim determined to be (NSA in-scope / Out-of-scope – select one in note).",
+        "FSB flag updated or left unchanged based on eligibility.",
+        "Ref#: REQ-COMM-XXXXXXX."
+      ].join("\n"),
+      extra: "FSB should never be used to force NSA treatment on claims that do not meet NSA rules; when unsure, verify with IDR policy/SME first."
+    },
+
+    "edits|Need edit override only – no allowance change": {
+      severity: "ok",
+      tags: ["Edit Resolution", "No Allowance Change"],
+      action: "Clear the edit so the claim can pay correctly, but do not change the allowed amount.",
+      dlpRef: "Reference: Edit resolution job aids for override-only cases.",
+      steps: [
+        "Confirm allowed amount and pricing are already correct based on DLP/contract/QPA.",
+        "Follow the edit job aid to apply the smallest necessary override to allow payment.",
+        "Reprocess claim and confirm payment matches expected amounts.",
+        "Document that an override was used but no allowance change was performed."
+      ],
+      note: [
+        "Edit override applied per job aid to allow correct payment; no change to allowed amount.",
+        "Override use documented for audit.",
+        "Ref#: REQ-COMM-XXXXXXX."
+      ].join("\n"),
+      extra: "Use override-only paths sparingly and only when DLP/job aid allows it; chronic edit issues require root-cause fix, not constant overrides."
+    }
+  };
+
+  function populateScenarios() {
+    const wf = document.getElementById("workflow").value;
+    const scenSelect = document.getElementById("scenario");
+    scenSelect.innerHTML = "<option value=''>— Select Scenario —</option>";
+    if (!wf || !scenarioOptions[wf]) return;
+    scenarioOptions[wf].forEach(s => {
+      const opt = document.createElement("option");
+      opt.value = s;
+      opt.textContent = s;
+      scenSelect.appendChild(opt);
+    });
+  }
+
+  function runEngine() {
+    const wf = document.getElementById("workflow").value;
+    const scen = document.getElementById("scenario").value;
+    const status = document.getElementById("statusText");
+
+    if (!wf || !scen) {
+      status.textContent = "Select both an adjustment workflow and scenario.";
+      document.getElementById("outputArea").style.display = "none";
+      document.getElementById("emptyState").style.display = "block";
+      return;
+    }
+
+    const key = wf + "|" + scen;
+    const rule = rules[key];
+    if (!rule) {
+      status.textContent = "No rule defined yet for this combination. Use DLP/SME guidance.";
+      document.getElementById("outputArea").style.display = "none";
+      document.getElementById("emptyState").style.display = "block";
+      return;
+    }
+
+    status.textContent = "Applied: " + scen;
+    renderOutput(rule);
+  }
+
+  function renderOutput(rule) {
+    document.getElementById("outputArea").style.display = "block";
+    document.getElementById("emptyState").style.display = "none";
+
+    const badgeContainer = document.getElementById("badgeContainer");
+    badgeContainer.innerHTML = "";
+    const badge = document.createElement("div");
+    badge.classList.add("badge");
+    if (rule.severity === "ok") badge.classList.add("badge-ok");
+    else if (rule.severity === "warn") badge.classList.add("badge-warn");
+    else badge.classList.add("badge-stop");
+    badge.textContent =
+      rule.severity === "ok"
+        ? "OK TO PROCEED – Adjustment"
+        : rule.severity === "warn"
+        ? "USE CAUTION – Check Details"
+        : "STOP / NO ADJUSTMENT";
+    badgeContainer.appendChild(badge);
+
+    document.getElementById("actionText").textContent = rule.action;
+    document.getElementById("dlpRef").textContent = rule.dlpRef;
+    document.getElementById("noteText").textContent = rule.note;
+    document.getElementById("extraText").textContent = rule.extra || "";
+
+    const stepsList = document.getElementById("stepsList");
+    stepsList.innerHTML = "";
+    (rule.steps || []).forEach((step) => {
+      const li = document.createElement("li");
+      li.textContent = step;
+      stepsList.appendChild(li);
+    });
+
+    const tagRow = document.getElementById("tagRow");
+    tagRow.innerHTML = "";
+    (rule.tags || []).forEach((t) => {
+      const span = document.createElement("span");
+      span.classList.add("tag");
+      span.textContent = t;
+      tagRow.appendChild(span);
+    });
+  }
+
+  function resetForm() {
+    document.getElementById("workflow").value = "";
+    document.getElementById("scenario").innerHTML = "<option value=''>— Select Scenario —</option>";
+    document.getElementById("outputArea").style.display = "none";
+    document.getElementById("emptyState").style.display = "block";
+    document.getElementById("statusText").textContent = "";
+  }
+
+  function copyAll() {
+    const action = document.getElementById("actionText").textContent.trim();
+    if (!action) {
+      alert("Nothing to copy yet. Run the engine first.");
+      return;
+    }
+    const note = document.getElementById("noteText").textContent.trim();
+    const extra = document.getElementById("extraText").textContent.trim();
+    const dlpRef = document.getElementById("dlpRef").textContent.trim();
+    const stepsLis = document.querySelectorAll("#stepsList li");
+    const steps = Array.from(stepsLis).map((li, idx) => (idx + 1) + ". " + li.textContent);
+
+    const text = [
+      "RECOMMENDED ADJUSTMENT ACTION:",
+      action,
+      "",
+      "KEY DLP STEPS:",
+      ...steps,
+      "",
+      "SUGGESTED CLAIM TEXT NOTE:",
+      note,
+      "",
+      "ADDITIONAL GUIDANCE:",
+      extra,
+      "",
+      "DLP REFERENCE:",
+      dlpRef
+    ].join("\n");
+
+    navigator.clipboard.writeText(text).then(
+      () => alert("All decision details copied to clipboard."),
+      () => alert("Unable to copy. Please copy manually.")
+    );
+  }
+
+  function copyNote() {
+    const note = document.getElementById("noteText").textContent.trim();
+    if (!note) {
+      alert("No note to copy yet. Run the engine first.");
+      return;
+    }
+    navigator.clipboard.writeText(note).then(
+      () => alert("Claim text note copied to clipboard."),
+      () => alert("Unable to copy. Please copy manually.")
+    );
+  }
+</script>
+</body>
+</html>
